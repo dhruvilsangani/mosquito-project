@@ -1,4 +1,5 @@
 import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
 import type { MosquitoRig } from "./mosquitoTypes";
 import { mosquitoMotion } from "../../../experiences/mosquito-hero/mosquitoConfig";
 
@@ -7,8 +8,10 @@ type MosquitoAnimationProps = {
 };
 
 export function MosquitoAnimation({ rig }: MosquitoAnimationProps) {
-  useFrame(({ clock }) => {
-    const time = clock.elapsedTime;
+  const timeRef = useRef(0);
+  useFrame((_, delta) => {
+    timeRef.current += Math.min(delta, 0.05);
+    const time = timeRef.current;
     const root = rig.root.current;
     const leftWing = rig.leftWing.current;
     const rightWing = rig.rightWing.current;

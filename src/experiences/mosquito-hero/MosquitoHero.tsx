@@ -1,11 +1,10 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ErrorInfo, type ReactNode, type RefObject } from "react";
-import { MosquitoFallback } from "./MosquitoFallback";
+import { usePointerTracking } from "./usePointerTracking";
 
 const MosquitoScene = lazy(() => import("./MosquitoScene"));
 
 type SceneErrorBoundaryProps = {
   children: ReactNode;
-  fallback: ReactNode;
 };
 
 type SceneErrorBoundaryState = {
@@ -20,11 +19,11 @@ class SceneErrorBoundary extends Component<SceneErrorBoundaryProps, SceneErrorBo
   }
 
   componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Keep the static illustration visible if the WebGL scene cannot initialize.
+    // Keep the rest of the landing page usable if the scene fails.
   }
 
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -78,22 +77,20 @@ export function MosquitoHero() {
   const artRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const active = useSceneActive(artRef);
+  const pointer = usePointerTracking(artRef);
 
   return (
-    <div className="hero-art" ref={artRef} role="img" aria-label="An animated scientific specimen of a mosquito">
+    <div className="hero-art" ref={artRef} role="group" aria-label="Interactive animated mosquito specimen">
       <div className="orbit orbit-one" aria-hidden="true" />
       <div className="orbit orbit-two" aria-hidden="true" />
       <div className="mosquito-scene" aria-hidden="true">
-        {reducedMotion ? <MosquitoFallback /> : (
-          <SceneErrorBoundary fallback={<MosquitoFallback />}>
-            <Suspense fallback={<MosquitoFallback />}>
-              <MosquitoScene active={active} />
-            </Suspense>
-          </SceneErrorBoundary>
-        )}
+        <SceneErrorBoundary>
+          <Suspense fallback={null}>
+            <MosquitoScene active={active && !reducedMotion} pointer={pointer} reducedMotion={reducedMotion} />
+          </Suspense>
+        </SceneErrorBoundary>
       </div>
       <span className="art-note note-top">COMMON. ANNOYING. WORTH UNDERSTANDING.</span>
-      <span className="art-note note-bottom">FIG. 01 — THE UNINVITED GUEST</span>
     </div>
   );
 }
