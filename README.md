@@ -45,6 +45,14 @@ The page renders immediately. `MosquitoHero.tsx` draws the swarm to a transparen
 
 ## Notes
 
+### Connect the interest form to Google Sheets
+
+1. Open the private spreadsheet that should receive signups and copy its ID from the URL between `/d/` and `/edit`.
+2. In the spreadsheet, open **Extensions → Apps Script** and paste [Code.gs](integrations/google-sheets/Code.gs) into the editor. In **Project Settings → Script Properties**, set `INTEREST_SPREADSHEET_ID` to the spreadsheet ID and `INTEREST_SHARED_SECRET` to a private random value.
+3. [Deploy the script as a web app](https://developers.google.com/apps-script/guides/web#deploy_a_script_as_a_web_app). Set **Execute as** to **Me** and **Who has access** to **Anyone** so the server can reach the script without a Google session. The script requires the shared secret for writes. Keep the spreadsheet itself private.
+4. Set `INTEREST_WEB_APP_URL` to the deployment URL ending in `/exec`, and set `INTEREST_SHARED_SECRET` to the same secret in the Vercel project's server environment variables. Redeploy the branch with the environment variables applied. Use Vercel Preview or `vercel dev` to exercise the API route. Vite alone serves the frontend.
+5. Submit a test address and check for the email and timestamp in the **Interest signups** tab. The script creates the tab on the first successful write and treats repeated email addresses as a single signup.
+
 - The WhatsApp action opens a prefilled share prompt; it does not collect submissions.
 - Google Fonts are used when online; the CSS font stack provides a local fallback.
 - No tests or prior application configuration were present during the initial migration.

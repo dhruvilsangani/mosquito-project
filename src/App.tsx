@@ -1,5 +1,6 @@
 import FieldNotes from "../field-notes/FieldNotes";
 import { MosquitoHero } from "./experiences/mosquito-hero/MosquitoHero";
+import { InterestSignup } from "./InterestSignup";
 
 const questions = [
   "Why does one person get every bite?",
@@ -21,9 +22,9 @@ function Hero() {
     <section className="hero tmp-hero" id="top" aria-labelledby="hero-title">
       <FieldNotes />
       <div className="hero-copy">
-        <h1 id="hero-title"><span>The Mosquito </span><em>Project</em></h1>
+        <h1 id="hero-title"><em>The</em><span> Mosquito </span><em>Project</em></h1>
         <p className="hero-tagline">Something is buzzing.</p>
-        <a className="hero-interest" href="#invite">I’m interested</a>
+        <InterestSignup />
       </div>
       <MosquitoHero />
     </section>
