@@ -10,7 +10,7 @@ An anonymous, India-first awareness initiative exploring the mosquito problem th
 - Three.js, React Three Fiber and Drei for the animated procedural hero specimen
 - Existing editorial visual system retained in `src/styles.css`
 
-The hero scene is dynamically imported. It shows 18 small mosquitoes in varied, upright orientations, spread through the orbit; the nearest one gently repels from a nearby cursor without turning, then returns to its home position. Clicking or tapping one scales it away, keeps it hidden for three seconds, then scales it back in. No game UI or tuning panel is included. GSAP, physics, a dedicated mosquito game and the science visualization have not been added.
+The current homepage centers “The Mosquito Project”, “Something is buzzing.” and the “I’m interested” CTA inside a full-screen field of small mosquitoes. The seeded canvas swarm uses the supplied `MosquitoHero.tsx` animation: 52 mosquitoes on desktop and 26 on mobile, with gentle drift, cursor repulsion and smooth return. “Project” keeps the existing lime accent. The hero layers static specimen and wing illustrations, a handwritten note, dotted path, olive glow, darker corners and subtle grain from `field-notes/`; decorations ignore pointer input. The existing lower-page sections remain in place while the planned image section is pending direction. No game UI or tuning panel is included. GSAP, physics, a dedicated mosquito game and the science visualization have not been added.
 
 ## Run locally
 
@@ -39,9 +39,9 @@ index.html               Minimal Vite shell and SEO/social metadata
 
 ## Extending the site
 
-The hero experience lives in `src/experiences/mosquito-hero/`; the interaction controller is `MosquitoController.tsx`, and the reusable mosquito rig is under `src/three/models/mosquito/`. Keep future experiences in their own `src/experiences/<experience-name>/` folders, with logic independent from rendering where practical. Follow the hero’s dynamic import, capped pixel ratio and viewport/tab pausing.
+The active hero canvas animation lives in `src/experiences/mosquito-hero/MosquitoHero.tsx`. The previous R3F controller and model remain in the repository as unused legacy source. Keep future experiences in their own `src/experiences/<experience-name>/` folders.
 
-The page renders immediately. The hero shows its existing orbit artwork while the 3D scene loads; once ready, the 18 mosquitoes appear with a brief staggered scale-in. There is no static mosquito illustration. The procedural model in `src/three/models/mosquito/MosquitoModel.tsx` is the replaceable hero model implementation. A future GLTF/GLB loader can replace it without changing the surrounding page sections. Add model assets under `public/models/` and document their license before use.
+The page renders immediately. `MosquitoHero.tsx` draws the swarm to a transparent 2D canvas and scales it for the current viewport. It observes reduced motion, document visibility, and hero visibility before running its animation frame. Mosquito illustrations used as background decoration live in `field-notes/`; the page uses no mosquito image fallback or external model.
 
 ## Notes
 
