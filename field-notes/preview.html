@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Mosquito Project • Interaction preview</title>
+<link rel="stylesheet" href="field-notes.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f6ee;font:16px Arial,sans-serif;background:#20271e}
+main{position:relative;display:grid;place-items:center;min-height:100svh;text-align:center;padding:2rem 1rem}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:relative}
+h1{font-size:min(6.1vw,15svh);letter-spacing:-.06em;line-height:1.04;margin:0;font-weight:600}
+span{color:#daf443}p{font-size:clamp(18px,1.55vw,32px);letter-spacing:.01em;margin:1.55em 0 1.25em}
+button{cursor:pointer;color:inherit;font:inherit;background:#ffffff19;border:1px solid #ffffff8a;border-radius:100px;padding:.95em 1.6em}
+button:is(:hover,:focus-visible){border-color:#daf443;color:#daf443}
+dialog{border:1px solid #ffffff55;background:#20271e;color:white;border-radius:1rem;max-width:min(90%,400px);padding:1.8em}dialog::backdrop{background:#10150dde}
+dialog p{font-size:1.05rem;margin:0 0 1.2rem;line-height:1.45}
+@media(max-width:760px) and (orientation:portrait){h1{font-size:min(11.7vw,11svh)}span{display:block}}
+</style>
+<main class="tmp-hero">
+    <div class="tmp-notes" aria-hidden="true">
+      <div class="tmp-notes__specimen"></div>
+      <div class="tmp-notes__wing"></div>
+      <div class="tmp-notes__note">
+        the usual suspect
+        <svg viewBox="0 0 100 50" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" focusable="false">
+          <path d="M90 3Q69 44 5 40M18 30L5 40L20 48" />
+        </svg>
+      </div>
+      <svg class="tmp-notes__trail" viewBox="0 0 440 106" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 7" focusable="false">
+        <path d="M-3 91 C60 23 143 120 206 67 C263 18 187 4 188 49 C190 102 338 83 432 10" />
+      </svg>
+    </div>
+
+<canvas aria-hidden="true"></canvas>
+<section><h1>The Mosquito <span>Project</span></h1><p>Something is buzzing.</p><button id="cta">I’m interested</button></section>
+<dialog><p>This preview shows where your survey would open. No information is collected.</p><form method="dialog"><button>Close</button></form></dialog></main>
+<script>
+// Local stand-in for the existing branch's swarm. Do not import into the app.
+const hero=document.querySelector('main'),canvas=hero.querySelector('canvas'),ctx=canvas.getContext('2d'),dialog=hero.querySelector('dialog')
+document.querySelector('#cta').onclick=()=>dialog.showModal()
+let w,h,swarm=[],cursor=null,frame=0
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function reset(){
+  cancelAnimationFrame(frame)
+  w=hero.clientWidth;h=hero.clientHeight
+  const d=Math.min(devicePixelRatio,2)
+  canvas.width=w*d; canvas.height=h*d; ctx.setTransform(d,0,0,d,0,0)
+  let seed=94;const random=()=>((seed=seed*16807%2147483647)/2147483647)
+  swarm=[]
+  for(let i=0;i<(w<760?26:52);i++){
+    let x,y
+    do{x=.04+random()*.92;y=.06+random()*.88}
+    while((Math.abs(x-.5)<(w<760?.46:.34)&&Math.abs(y-.5)<.12)||(Math.abs(x-.5)<(w<760?.36:.17)&&y>.5&&y<.74))
+    swarm.push({x:x*w,y:y*h,dx:0,dy:0,k:.38+random()*.47,angle:random()*1.25-.62,sign:random()<.5?-1:1,phase:random()*6.28})
+  }
+  draw(0)
+}
+function draw(t){
+  ctx.clearRect(0,0,w,h)
+  for(const m of swarm){
+    const phase=m.phase+t*.00062
+    const x=m.x+(reduced.matches?0:Math.sin(phase)*10), y=m.y+(reduced.matches?0:Math.cos(phase*1.4)*7)
+    const a=x-cursor?.x,b=y-cursor?.y,dist=Math.hypot(a,b),radius=Math.min(135,w*.26)
+    const push=dist<radius&&!reduced.matches?(radius-dist)*.84:0
+    m.dx+=((push?a/(dist||1)*push:0)-m.dx)*(push?.23:.065)
+    m.dy+=((push?b/(dist||1)*push:0)-m.dy)*(push?.23:.065)
+    ctx.save();ctx.translate(x+m.dx,y+m.dy);ctx.rotate(m.angle);ctx.scale(m.k*m.sign,m.k)
+    ctx.fillStyle=ctx.strokeStyle='#dedfb4';ctx.globalAlpha=m.k*.6
+    ctx.beginPath();ctx.ellipse(-3,1,6,1.45,-.12,0,Math.PI*2);ctx.fill()
+    ctx.beginPath();ctx.arc(3,0,2,0,Math.PI*2);ctx.fill()
+    ctx.lineWidth=.85;ctx.stroke(new Path2D('M4 0l7 3M1 1l5 4 2 5M0 1l-4 5 -6 2M-1 1l-7 3 -7 0M2 1l0 4 -3 4'))
+    ctx.globalAlpha=m.k*.42
+    for(const sign of [-1,1]){ctx.beginPath();ctx.ellipse(sign*5,-4,7.2,2.15,-sign*.68,0,Math.PI*2);ctx.fill()}
+    ctx.restore()
+  }
+  if(!reduced.matches)frame=requestAnimationFrame(draw)
+}
+function move(e){const r=hero.getBoundingClientRect();cursor={x:e.clientX-r.left,y:e.clientY-r.top}}
+hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move)
+for(const name of ['pointerleave','pointercancel','pointerup'])hero.addEventListener(name,()=>cursor=null)
+new ResizeObserver(reset).observe(hero);reduced.addEventListener('change',reset)
+</script></html>

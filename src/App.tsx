@@ -1,3 +1,4 @@
+import FieldNotes from "../field-notes/FieldNotes";
 import { MosquitoHero } from "./experiences/mosquito-hero/MosquitoHero";
 
 const questions = [
@@ -15,26 +16,16 @@ function Wordmark({ footer = false }: { footer?: boolean }) {
   );
 }
 
-function Header() {
-  return (
-    <header className="topbar">
-      <Wordmark />
-      <a className="nav-link" href="#why">Why mosquitoes? <span aria-hidden="true">↘</span></a>
-    </header>
-  );
-}
-
 function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero tmp-hero" id="top" aria-labelledby="hero-title">
+      <FieldNotes />
       <div className="hero-copy">
-        <p className="eyebrow"><span className="live-dot" aria-hidden="true" /> AN OPEN QUESTION, INDIA</p>
-        <h1 id="hero-title">Small insect.<br /><em>Big problem.</em></h1>
-        <p className="intro">We’ve learned to live with mosquitoes. Maybe it’s time we asked why.</p>
-        <a className="button" href="#why">Let’s rethink it <span aria-hidden="true">↓</span></a>
+        <h1 id="hero-title"><span>The Mosquito </span><em>Project</em></h1>
+        <p className="hero-tagline">Something is buzzing.</p>
+        <a className="hero-interest" href="#invite">I’m interested</a>
       </div>
       <MosquitoHero />
-      <div className="hero-foot"><span>01 / AN INVITATION</span><span>SCROLL TO EXPLORE ↓</span></div>
     </section>
   );
 }
@@ -73,7 +64,7 @@ function Questions() {
 
 function Invitation() {
   return (
-    <section className="invite" aria-labelledby="invite-title">
+    <section className="invite" id="invite" aria-labelledby="invite-title">
       <div className="invite-stamp" aria-hidden="true">THE<br />PEOPLE’S<br />MOSQUITO<br />PROJECT</div>
       <p className="eyebrow">YOUR TURN</p>
       <h2 id="invite-title">What’s your most<br /><em>mosquito moment?</em></h2>
@@ -95,5 +86,5 @@ function Footer() {
 }
 
 export default function App() {
-  return <><Header /><main id="top"><Hero /><Manifesto /><Questions /><Invitation /></main><Footer /></>;
+  return <><main id="top"><Hero /><Manifesto /><Questions /><Invitation /></main><Footer /></>;
 }

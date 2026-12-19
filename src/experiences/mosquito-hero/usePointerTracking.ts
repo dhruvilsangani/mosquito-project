@@ -18,7 +18,7 @@ export function usePointerTracking(target: { current: HTMLDivElement | null }) {
       const rect = element.getBoundingClientRect();
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return false;
       const under = document.elementFromPoint(x, y);
-      return !under?.closest(".hero-copy, .hero-foot, header, a, button, input, textarea, select");
+      return !under?.closest("header, a, button, input, textarea, select");
     };
     const onMove = (event: PointerEvent) => {
       const current = pointer.current;

@@ -1,6 +1,6 @@
 # The Mosquito Project — Website Context
 
-> Updated 2026-12-16 after expanding the hero swarm to 18 mosquitoes. Browser interaction verification is limited as described below.
+> Updated 2026-12-19 after integrating the supplied canvas-based `MosquitoHero.tsx` animation and field-notebook decorations.
 
 ## 1. Project objectives and status
 
@@ -8,7 +8,7 @@ The Mosquito Project is an anonymous, India-first initiative that wants to creat
 
 The project handoff (`mosquito_project_context.md`) describes the wider communications direction: mission-first, humorous but scientifically credible, English and Hinglish content, and no public product reveal at this stage. The current website implements only the first landing-page phase.
 
-**Implemented now:** responsive React landing page, 18 small animated procedural mosquitoes in a React Three Fiber hero canvas, cursor repulsion on the nearest mosquito and spring return, click/tap disappearance and three-second respawn for an individual mosquito, section navigation, WhatsApp share link, metadata and favicon. The 3D scene is dynamically imported, capped to a device pixel ratio of 1.4, and paused when outside the viewport or when the browser tab is hidden. The page renders immediately; the 18 mosquitoes animate into view with a short stagger after the 3D scene loads. There is no static mosquito fallback drawing.
+**Implemented now:** responsive React landing page with a full-screen centered “The Mosquito Project” title, “Something is buzzing.” tagline and translucent “I’m interested” CTA. The hero uses the supplied `MosquitoHero.tsx` canvas animation exactly: a deterministic 52-mosquito desktop swarm or 26-mosquito mobile swarm, small varying sizes, gentle drift, pointer repulsion within `min(135px, 26% of width)`, and smooth return. Static field-note decorations from `field-notes/` add mosquito and wing illustrations, handwritten annotation and arrow, dotted flight path, olive glow, darker corners and subtle grain. These layers ignore pointer input. The current `MosquitoHero` observes reduced-motion, tab visibility and hero visibility; the old R3F swarm is no longer mounted on the homepage. Existing lower-page sections remain while the planned second image section awaits content direction.
 
 **Not implemented yet:** GLB model asset, dedicated game mechanics/Mosquito Hunt, CO₂/host-cue visualization, GSAP, analytics, backend, signup/lead collection, social account links, deployment configuration, or automated tests.
 
@@ -59,16 +59,16 @@ Other implementation technologies: HTML, CSS, inline SVG. Fiber 9 pairs with Rea
 │   ├── vite-env.d.ts            # Vite client type declarations
 │   ├── experiences/
 │   │   └── mosquito-hero/
-│   │       ├── MosquitoHero.tsx      # Lazy scene wrapper and visibility handling
-│   │       ├── MosquitoScene.tsx     # Transparent R3F canvas and lighting
-│   │       ├── MosquitoController.tsx # Bounded cursor repulsion and tap/click handling
-│   │       ├── usePointerTracking.ts # Scoped window pointer/touch tracking
-│   │       └── mosquitoConfig.ts     # Scene, motion, swarm positions and interaction constants
-│   └── three/
+│   │       ├── MosquitoHero.tsx      # Current supplied 2D canvas swarm
+│   │       ├── MosquitoScene.tsx     # Legacy, no longer mounted R3F scene
+│   │       ├── MosquitoController.tsx # Legacy R3F swarm controller
+│   │       ├── usePointerTracking.ts # Legacy R3F pointer tracking
+│   │       └── mosquitoConfig.ts     # Legacy R3F scene and swarm constants
+│   └── three/                       # Legacy procedural model, not used by current hero
 │       └── models/
 │           └── mosquito/
-│               ├── MosquitoModel.tsx      # Procedural mosquito geometry and rig refs
-│               ├── MosquitoAnimation.tsx  # useFrame procedural motion
+│               ├── MosquitoModel.tsx      # Legacy procedural geometry
+│               ├── MosquitoAnimation.tsx  # Legacy useFrame motion
 │               └── mosquitoTypes.ts       # Rig and coordinate types
 └── dist/                        # Generated Vite build output (present in snapshot)
     ├── index.html
@@ -88,14 +88,11 @@ The page is currently a single `App.tsx` module split into small, file-local fun
 main.tsx
 └── StrictMode
     └── App
-        ├── Header
-        │   └── Wordmark
         ├── main#top
         │   ├── Hero
-        │   │   └── MosquitoHero
-        │   │       ├── Staggered scale-in when the scene loads
-        │   │       └── lazy MosquitoScene
-        │   │           └── Canvas → MosquitoController → 18 × MosquitoModel → MosquitoAnimation
+        │   │   ├── FieldNotes (static decorative layer)
+        │   │   ├── Centered project name, tagline and CTA
+        │   │   └── MosquitoHero → transparent 2D canvas → seeded swarm
         │   ├── Manifesto
         │   ├── Questions (maps a local string array)
         │   └── Invitation
@@ -103,16 +100,13 @@ main.tsx
             └── Wordmark
 ```
 
-The app mounts through `createRoot` in `src/main.tsx`; the file throws if `#root` is missing. `Wordmark` is reused in the header and footer. `Questions` renders its three rows from a local array with stable string keys. `Hero` mounts the independent `MosquitoHero` experience; other page sections remain static JSX.
+The app mounts through `createRoot` in `src/main.tsx`; the file throws if `#root` is missing. `Wordmark` is reused in the footer. `Questions` renders its three rows from a local array with stable string keys. `Hero` mounts the independent `MosquitoHero` experience; the existing lower page sections remain static JSX pending the later image-section direction.
 
 ## 5. Landing-page sections and current behavior
 
-1. **Header:** project mark/wordmark links to `#top`; “Why mosquitoes?” links to `#why`.
-2. **Hero:** “Small insect. Big problem.” headline; invitation copy; in-page link to the manifesto; CSS orbit rings, figure annotations, and 18 small animated procedural mosquitoes distributed through the orbit. The page and existing artwork render immediately; after the 3D scene loads, mosquitoes appear in a brief staggered scale-in. They hover at separate positions. The closest one moves away smoothly when the mouse approaches, then gradually returns to its starting position. Clicking or tapping one gently scales it away, leaves it hidden for three seconds, then scales it back at its starting position. The section is labelled “An open question, India”. There is no static mosquito drawing fallback.
-3. **Manifesto / idea (`#why`):** explains the normalized household mosquito problem and the initiative’s science/curiosity/experimentation approach; link goes to `#questions`.
-4. **Questions (`#questions`):** three prompts about bite preference, what works, and understanding before solutions. These are informational rows, not clickable cards.
-5. **Invitation:** asks visitors about their “mosquito moment”. The action opens `https://wa.me/` with a prefilled message. It does not submit content to the project or open a project-owned WhatsApp account.
-6. **Footer:** repeat wordmark, mission sentence and tagline/year.
+1. **Homepage hero:** full-screen seeded swarm around the centered “The Mosquito Project” name, “Something is buzzing.” tagline and “I’m interested” CTA. The supplied component draws 52 tiny mosquitoes on desktop and 26 on mobile. They drift gently; nearby insects repel from the pointer and ease back toward their starting points. The CTA scrolls to the existing invitation. “Project” keeps the existing lime accent.
+2. **Current lower content (temporary):** the existing manifesto, questions and invitation are still present below the hero. The intended second section will use images showing mosquito impacts; its content and imagery are deferred until the user shares them.
+3. **Footer:** repeat wordmark, mission sentence and tagline/year.
 
 ## 6. Design system and visual identity
 
@@ -130,13 +124,13 @@ The visual identity follows the earlier proposed editorial palette. CSS custom p
 }
 ```
 
-Space Grotesk is used for display/supporting sans text; DM Mono is used for small labels and metadata. Both load from Google Fonts in `index.html`, with generic CSS fallbacks if unavailable. Headings use tight tracking and line height; small labels use uppercase monospaced text and letter spacing. The layout uses flat fields, thin borders, large editorial typography and the procedural mosquito models rather than stock imagery or cards.
+Space Grotesk is used for display/supporting sans text; DM Mono is used for small labels and metadata. Both load from Google Fonts in `index.html`, with generic CSS fallbacks if unavailable. Headings use tight tracking and line height; small labels use uppercase monospaced text and letter spacing. The layout uses flat fields, thin borders, large editorial typography and a hand-drawn 2D mosquito swarm with static scientific illustrations.
 
-The icon/favicon is a dark circle with a lime “M”. The hero uses the procedural 3D mosquito swarm, lime orbit rings and small figure captions. The invitation section uses a lime field and a rotated circular word stamp.
+The icon/favicon is a dark circle with a lime “M”. The redesigned hero uses a seeded canvas swarm and static field-notebook illustrations, with the brand name centered and “Project” in lime. The invitation section still uses a lime field and a rotated circular word stamp.
 
 ## 7. Animations and interactive elements
 
-`MosquitoAnimation` retains the existing wing articulation, slight vertical hover, body roll/yaw, abdomen sway, antenna movement and leg sway. `MosquitoController` renders 18 small instances of the existing model at fixed home positions. Each has a distinct stable starting angle in a narrow upright range, so their legs remain below them. The outer group does not rotate in response to cursor repulsion; only its position changes. Its `useFrame` loop applies a distance-scaled repulsion force to the nearest mosquito, spring return to that mosquito's home, velocity damping, speed limiting and soft camera-derived artwork bounds. Frame delta is clamped to 50 ms. A successful screen-space click/tap scales that mosquito down over `0.18 s`, holds it hidden for three seconds, then scales it back over `0.22 s` at its home with the same orientation. No behavior state machine, randomized movement, messages, particles, sound, game systems or physics engine remain.
+The current `MosquitoHero.tsx` uses one transparent 2D canvas. A fixed-seed placement creates 52 mosquitoes when the viewport is at least 760 px wide and 26 otherwise. Their size factor ranges from `0.38` to `0.85`; their wings, body and legs are drawn in Canvas 2D. Each follows a gentle deterministic sinusoidal drift. Pointer repulsion uses radius `min(135px, width × 0.26)`, force `(radius - distance) × 0.84`, and a response interpolation of `0.23`. Return uses interpolation `0.065`. Click does not add a separate animation. Touch input is pointer-driven and releases on pointer-up/cancel. The old R3F controller, config and procedural model files remain in the tree but are no longer imported by the page.
 
 The only motion-related styling is native smooth anchor scrolling, disabled for reduced-motion users:
 
@@ -147,23 +141,23 @@ html { scroll-behavior: smooth; }
 }
 ```
 
-Functional page interactions remain standard anchors. `MosquitoHero` keeps local reduced-motion, viewport-intersection and tab-visibility state. `usePointerTracking` attaches passive window pointer/click/scroll/resize listeners without adding an overlay or preventing default behavior. It scopes tracking to `.hero-art` and ignores hero copy, footer, navigation and controls. The controller projects each mosquito to canvas pixels for individual click/tap hit tests and ray-projects a nearby mouse position into the camera plane. Each mosquito's position, velocity, visibility and respawn countdown are mutable refs updated in `useFrame`; there are no per-frame React updates.
+`MosquitoHero` owns the canvas animation in a `useEffect`. A seeded swarm is recreated on canvas resize. The animation uses `requestAnimationFrame` and stops for reduced motion, hidden tabs, or when the hero leaves the viewport. Pointer events attach to the `.hero`, while the canvas and field-note decorations use `pointer-events: none`; the CTA remains clickable. The swarm positions and velocities are held in a local array, not React state.
 
 ## 8. State management and event handling
 
-No global state manager is present or needed. `MosquitoAnimation` reads clamped frame deltas and mutates model refs. `MosquitoController` holds position, velocity, visibility and respawn time for each of the 18 insects in refs. The questions list remains a constant array; navigation and sharing remain ordinary `<a>` links.
+No global state manager is present or needed. The canvas animation keeps positions and velocities in a local array and redraws directly per animation frame. The questions list remains a constant array; the remaining lower-page links are ordinary `<a>` links.
 
 No global state manager or game-specific state is used.
 
 ## 9. Assets and locations
 
 - `public/mosquito-mark.svg`: favicon and current `og:image`; hand-authored SVG “M” mark.
-- `src/experiences/mosquito-hero/MosquitoScene.tsx`: transparent R3F canvas, camera, lighting and controller mount.
-- `src/three/models/mosquito/MosquitoModel.tsx`: procedural geometry for head, thorax, segmented abdomen, six legs, two veined translucent wings, antennae, eyes and proboscis. No external model/image is used.
-- `src/experiences/mosquito-hero/mosquitoConfig.ts`: palette, motion parameters, camera placement and DPR cap.
+- `src/experiences/mosquito-hero/MosquitoHero.tsx`: active transparent canvas swarm copied from the supplied root component.
+- `field-notes/`: `FieldNotes.tsx`, static illustration assets and decorative styling.
+- `src/experiences/mosquito-hero/MosquitoScene.tsx`, `MosquitoController.tsx`, `mosquitoConfig.ts`, and `src/three/models/mosquito/`: legacy R3F implementation, no longer mounted by the homepage.
 - `src/styles.css`: visual system and responsive rules.
 - Google Fonts are externally loaded by stylesheet URL; font files are not checked into the repository.
-- No audio, textures, photos or GLTF/GLB models are present.
+- No audio or GLTF/GLB model is used by the current homepage.
 
 ## 10. Important implementation snippets
 
@@ -229,11 +223,11 @@ The component also makes small body, abdomen, antenna and leg adjustments. Posit
 
 ## 11. Desktop and mobile responsiveness
 
-The hero fills the viewport space below the header (`100svh - 82px` on desktop, `100svh - 68px` on mobile) so the full first section is visible on initial load. Its heading and circular mosquito artwork scale against viewport height on short screens; the CTA and footer have reserved space. The manifesto and questions sections use CSS grids. Main horizontal padding is generally `10vw`.
+The hero fills the viewport (`100svh`) so the full first section is visible on initial load. Its centered heading and full-bleed mosquito field scale to the viewport. The manifesto and questions sections use CSS grids. Main horizontal padding is generally `10vw`.
 
 At `max-width: 760px`, the header and hero spacing shrink; the art is shifted and faded behind the text, and manifesto/questions grids collapse to one column. Invitation and footer spacing/type scale down; question rows use narrower number/text columns. Touch taps use the same click handler and screen-space hit test as mouse clicks. No pointer event is prevented and there is no overlay, so native mobile scrolling remains available. Flight bounds derive from the active perspective camera and canvas size.
 
-The page respects `prefers-reduced-motion` for smooth scrolling. Suspense has no mosquito illustration fallback, so the orbit artwork remains visible while the 3D scene loads. The 18 mosquitoes scale into view with a brief stagger on initial mount. `IntersectionObserver` pauses rendering outside the hero viewport, and `visibilitychange` pauses while the browser tab is hidden. The CSS sets the canvas to ignore pointer input, so it does not capture scrolling or selection. DPR is capped at 1.4. Chrome DevTools device emulation at 400×596 was visually reviewed; headline and CTA remained readable while the specimen stayed behind the CTA/artwork area.
+The page respects `prefers-reduced-motion` for smooth scrolling and renders a still swarm in reduced-motion mode. The canvas and decorative layers ignore pointer input, so they do not capture scrolling or CTA clicks. The animation pauses outside the hero viewport and while the browser tab is hidden. The centered hero has not yet been visually reviewed in a browser.
 
 ## 12. Build and deployment configuration
 
@@ -266,7 +260,7 @@ After this phase, `npm run typecheck` and `npm run build` both passed. No test s
 
 - Root `styles.css` is a duplicate, unreferenced copy of `src/styles.css` without the Tailwind import. It can confuse future edits; the app uses `src/styles.css`.
 - Git is initialized on `main` and tracks `origin/main`; simplification edits are currently uncommitted. Installed `node_modules/` and generated `dist/` exist in this workspace.
-- The Vite dev server started successfully in the previous simplification pass, but browser access was unavailable. The 18-mosquito appearance and its repulsion/click/tap interactions have not been checked visually or interactively in a browser.
+- The Vite dev server started successfully in the previous simplification pass, but browser access was unavailable. The 64-mosquito spread and its random flight, hover/click ripple interactions have not been checked visually or interactively in a browser.
 - A previous browser review logged a Three.js warning that `THREE.Clock` is deprecated in favor of `THREE.Timer`, plus React DevTools and browser-extension messages. Model motion now accumulates a clamped frame delta; versions were not changed solely to suppress a dependency-side warning.
 - The pre-change visual baseline was captured at desktop size. The mobile preview was captured after implementation, so there is no original mobile screenshot for direct before/after comparison.
 - Fonts require a network connection to Google Fonts; fallback fonts are available but will look different.
@@ -276,7 +270,7 @@ After this phase, `npm run typecheck` and `npm run build` both passed. No test s
 - There are no tests, lint script or automated accessibility checks.
 - The procedural specimen is recognizable but intentionally stylized and geometry-based, not a photorealistic mosquito. A licensed, high-quality GLB may improve anatomical detail later.
 - The scene bundle is relatively large and triggers Vite’s 500 KB minified chunk warning. It is split from the app entry but fetched immediately because the hero is visible on page load.
-- Click/tap hit testing approximates the visible mosquito with a small screen-space ellipse; it is not mesh-accurate raycasting and needs live browser calibration.
+- Hover and click ripple feel has not been calibrated in a live browser.
 - No simulation or game, adaptive quality tiers beyond a DPR cap, audio, or custom model/texture resource pipeline is implemented.
 
 ## 14. Phase I migration decisions
@@ -289,34 +283,21 @@ After this phase, `npm run typecheck` and `npm run build` both passed. No test s
 - Deferred Three.js/R3F/Drei/GSAP during Phase I to keep the original landing page lightweight.
 - Phase I passed `typecheck` and production build before this next phase began.
 
-## 15. Phase II-A / II-B implementation and remaining integration points
+## 15. Current hero implementation
 
-The hero uses a transparent R3F Canvas inside the existing `.hero-art` element. HTML/CSS continue to render both orbital rings and the two editorial annotations. `MosquitoHero.tsx` dynamically imports `MosquitoScene.tsx` with a null Suspense fallback. The 18 mosquitoes scale into view with a short stagger after loading. `MosquitoScene` caps DPR, uses low-power WebGL, and receives visibility/reduced-motion state as `frameloop="always" | "never"`.
+The current `src/experiences/mosquito-hero/MosquitoHero.tsx` is copied verbatim from the user-supplied root `MosquitoHero.tsx`. It draws the mosquito swarm into a transparent 2D canvas. The deterministic layout creates 52 mosquitoes at widths of 760 px and above, and 26 below 760 px. Each mosquito has a seeded size from `0.38` to `0.85`, body angle, horizontal direction and drift phase. Its appearance is drawn with Canvas 2D paths.
 
-The procedural model is in `src/three/models/mosquito/MosquitoModel.tsx`. It has separate articulated refs for root, wings, abdomen, antennae and legs. `MosquitoAnimation.tsx` contains the `useFrame` updates, and `mosquitoConfig.ts` is the source for motion and camera parameters. The model is a component boundary that can be replaced with a GLTF-backed implementation without changing the surrounding hero layout.
+Pointer repulsion and motion remain exactly as in the supplied component: the influence radius is `min(135px, width × 0.26)`, the outward push is `(radius - distance) × 0.84`, and the velocity interpolation factor is `0.23` while repelling and `0.065` while returning. The animation draws on `requestAnimationFrame`; it stops for reduced motion, hidden tabs and when the hero is outside the viewport. The transparent canvas does not intercept CTA or page input. The previous Three.js/R3F implementation files remain in the repository but are no longer imported by the page or included in the build bundle.
 
-Potential future improvements, not implemented in this phase:
+The title, tagline, translucent CTA, field-note decorations, manifesto, questions, invitation and footer remain in `App.tsx` and the existing stylesheets. The CTA points to the existing invitation section.
 
-1. Replace or augment the stylized procedural shape with a properly licensed, more anatomically detailed GLB.
-2. Review the 922 KB minified / 243 KB gzip scene chunk and consider dependency-level splitting or a smaller model pipeline if mobile load time is too high.
-3. Add the Mosquito Hunt as a separate `src/experiences/mosquito-hunt/` module with game rules separated from R3F rendering and UI.
-4. Add the host-cue/CO₂ educational visualization as `src/experiences/co2-simulation/`, with explanatory copy and controls outside the canvas. Label it as a simplified educational visualization, not a validated predictive simulation; avoid product advertising or efficacy claims.
+## 16. Verification status
 
-The present component boundary is `MosquitoHero`; `MosquitoScene` owns Canvas/camera/lights, while `MosquitoModel` owns only model construction. `Hero` remains the section-level integration point. Future sections can be inserted between `Questions` and `Invitation` without changing the hero.
-
-## 16. Simplified hero interaction
-
-`MosquitoController.tsx` wraps the existing procedural `MosquitoModel` in a separate outer group. The model geometry and its local wing, body, antenna and leg animations remain unchanged. `usePointerTracking.ts` passively records mouse movement and clicks that land within `.hero-art`, while ignoring the page copy, nav and links. Touch input uses the native click event, so the browser can cancel it when the user is scrolling.
-
-The controller renders 18 small copies of the existing model at separate fixed home positions. Their starting angles vary slightly around level flight so they remain upright; repulsion only changes position, not facing direction. It maps the cursor through the active camera and applies smoothly distance-scaled repulsion to the nearest mosquito. Velocity damping and a spring force return that insect to its home as the cursor moves away. Camera-derived circular bounds keep all specimens within the orbit artwork. A compact screen-space ellipse detects a click/tap on one insect, scales only that instance down over `0.18 s`, holds it hidden for three seconds and scales it back over `0.22 s` at its home with its original angle. The countdown pauses when R3F pauses offscreen or for a hidden tab.
-
-The swarm positions and scale, plus interaction constants, live in `mosquitoConfig.ts`: 18 home positions and upright angles; scale `0.15`; repulsion radius `0.4` world units; repulsion strength `2.6`; return strength `1.5`; damping `2.2`; max speed `0.82`; hit padding `28 px`; disappearance `0.18 s`; hidden delay `3 s`; reappearance `0.22 s`. There is no tuning UI, debug overlay, behavior state machine, random movement, message, particles, sound or game UI.
-
-**Verification performed:** `npm run typecheck`, `npm run build` and `git diff --check` passed. The production scene bundle is 925.55 KB minified / 244.48 KB gzip; the existing Vite warning for chunks over 500 KB remains. Browser interaction checks were not available in this pass, so the click animations, swarm appearance and live repulsion remain unverified visually.
+`npm run build` and `git diff --check` passed after the supplied component was integrated. The production build no longer emits a separate Three.js mosquito scene chunk. Browser interaction verification on desktop and mobile could not be completed in this environment: Vite could not bind a local port (`listen EPERM`), and the browser access host was unavailable. Source inspection confirms that pointer events are attached to `.hero`, the canvas and decorative layers have `pointer-events: none`, and the existing CTA target remains `#invite`.
 
 ## 17. Git branch and working-tree state
 
-The repository is on `main`, tracking `origin/main` at `https://github.com/dhruvilsangani/mosquito-project.git`. The existing remote history was preserved when the repository was initialized and pushed. The simplification source and documentation edits are currently uncommitted; `dist/` output is ignored.
+The current branch is `homepage-redesign`; do not merge these changes into `main`. The current implementation and handoff updates are uncommitted. A user-supplied root `MosquitoHero.tsx`, the `field-notes/` assets and an unrelated `Neon Mosquito Crosshair Emblem.png` are untracked; preserve the unrelated image. `dist/` output is ignored.
 
 ---
 

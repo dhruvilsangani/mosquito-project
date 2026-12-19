@@ -1,0 +1,59 @@
+/* Load after field-notes.css. The drawing and annotation share ONE coordinate system. */
+@media (min-width: 761px) and (min-height: 541px) {
+  .tmp-hero .tmp-notes {
+    --drawing-size: min(29vw, 53svh, 560px);
+  }
+  .tmp-hero .tmp-notes .tmp-notes__specimen {
+    width: var(--drawing-size);
+    height: var(--drawing-size);
+    top: 0;
+    left: 0;
+    transform: translate(-19%, -5%);
+  }
+  .tmp-hero .tmp-notes .tmp-notes__note {
+    position: absolute;
+    width: max-content;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    left: calc(var(--drawing-size) * .64);
+    top: calc(var(--drawing-size) * .115);
+    transform-origin: top left;
+    transform: rotate(-8deg);
+    font-size: clamp(14px, calc(var(--drawing-size) * .062), 26px);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  /* The arrow's anchor is independent of the label font and intrinsic SVG width. */
+  .tmp-hero .tmp-notes .tmp-notes__note svg {
+    position: absolute;
+    display: block;
+    margin: 0;
+    width: calc(var(--drawing-size) * .28);
+    height: calc(var(--drawing-size) * .14);
+    max-width: none;
+    left: calc(var(--drawing-size) * -.182);
+    top: calc(var(--drawing-size) * .0796);
+    transform-origin: 90% 6%;
+    transform: rotate(21deg);
+    overflow: visible;
+  }
+  .tmp-hero .tmp-notes .tmp-notes__note svg path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.35px;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .tmp-hero .tmp-notes .tmp-notes__note { display: none; }
+}
+
+/* Prevent intrinsic canvas dimensions or a flex/grid minimum from sizing the layer. */
+.tmp-hero .hero-art > canvas {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+}
